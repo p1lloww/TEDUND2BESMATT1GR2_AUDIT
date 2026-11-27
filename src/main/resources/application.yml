@@ -1,0 +1,60 @@
+server:
+  port: ${PORT:8085}
+
+spring:
+  application:
+    # Name in the Eureka: the gateway routes to lb://audit-service.
+    name: audit-service
+  config:
+    import: optional:file:.env[.properties]
+  # Used when the compose.yaml is not started by Spring Boot (e.g. the database already running).
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5437}/scea_audit
+    username: ${DB_USER:scea_audit}
+    password: ${DB_PASSWORD:scea-dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: scea
+  flyway:
+    schemas: scea
+    default-schema: scea
+
+  jackson:
+    time-zone: America/Bahia
+    deserialization:
+      # Unknown JSON fields are refused (400) instead of silently ignored (GES-06).
+      fail-on-unknown-properties: true
+
+  web:
+    # Validation messages always in Portuguese, whatever the browser language (GES-06, RNF003).
+    locale: pt_BR
+    locale-resolver: fixed
+    error:
+      include-stacktrace: never
+      include-message: never
+
+# OpenAPI/Swagger (GES-06, RNF028): on in development, turned off by the prod profile.
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    hostname: localhost
+    # Heartbeat every 5 s; removed from the registry ~20 s after stopping without notice (INF-01).
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+
+scea:
+  # Same secret in every service: the identity-service signs, the others check (D09, D49).
+  jwt:
+    secret: ${SCEA_JWT_SECRET:}
