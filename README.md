@@ -74,7 +74,7 @@ identity-service.
 | Banco | `compose.yaml`, `src/main/resources/db/migration` | migrations da pasta `audit/` do monólito, com o log imutável |
 | Código comum | `br.edu.ucsal.as.scea.shared` | cópia do `shared/` do monólito, sem `mail` (D50) |
 | Segurança | `shared/security/SecurityConfig`, `JwtConfig` | resource server: confere assinatura, expiração e emissor do JWT HS256 (D49) |
-| Módulo | `br.edu.ucsal.as.scea.audit` | consumidor do RabbitMQ no AUD-02 e consulta do log no AUD-03 |
+| Módulo | `br.edu.ucsal.as.scea.audit` | consumidor do RabbitMQ (`messaging`, AUD-02) e a consulta do log (`GET /audit-logs`, `GET /audit-logs/entity-types`, só ADMIN, AUD-03) |
 
 Sem CORS aqui: só o gateway conversa com o navegador.
 
