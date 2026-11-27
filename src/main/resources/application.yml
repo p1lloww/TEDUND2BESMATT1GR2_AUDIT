@@ -23,6 +23,15 @@ spring:
     schemas: scea
     default-schema: scea
 
+  # RabbitMQ of the infrastructure compose (TEDUND2BESMATT1GR2_ORCHESTRATOR, INF-04): the audit events (AUD-02).
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:scea}
+    password: ${RABBITMQ_PASSWORD:}
+    # A message that can never become a log (broken JSON, missing field) goes to the dead letter queue; any other
+    # failure (e.g. the database for a moment) puts it back in the queue, so no event is lost (AUD-02).
+
   jackson:
     time-zone: America/Bahia
     deserialization:
