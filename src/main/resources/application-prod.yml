@@ -1,0 +1,7 @@
+# Delivery/production profile: SPRING_PROFILES_ACTIVE=prod
+# Swagger is only available in development (GES-06, RNF028).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
