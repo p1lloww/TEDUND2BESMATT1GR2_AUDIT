@@ -101,12 +101,12 @@ class AuditServiceApplicationTests {
         assertThat(send(get("/audit-logs").header("Authorization", "Bearer " + expired)).statusCode()).isEqualTo(401);
     }
 
-    /** No controller yet (AUD-03): a valid token goes past the security filter and finds no route. */
+    /** A valid token of an administrator reaches the audit screen (AUD-03). */
     @Test
     void tokenOfTheIdentityServiceIsAccepted() throws Exception {
         String valid = token(SECRET, Instant.now().plusSeconds(300));
 
-        assertThat(send(get("/audit-logs").header("Authorization", "Bearer " + valid)).statusCode()).isEqualTo(404);
+        assertThat(send(get("/audit-logs").header("Authorization", "Bearer " + valid)).statusCode()).isEqualTo(200);
     }
 
     /** CORS belongs to the gateway; a second Access-Control-Allow-Origin would make the browser refuse the answer. */
