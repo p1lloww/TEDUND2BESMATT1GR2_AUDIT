@@ -15,9 +15,40 @@ e o devolve ao administrador. O log só cresce: o banco recusa UPDATE, DELETE e 
                                                                  └─ registra-se no discovery :8761 como audit-service
 ```
 
+## Contrato do evento de auditoria (AUD-02)
+
+Os serviços (pela outbox: EST-06, IDA-05, ESP-05, SOL-05) publicam cada evento assim:
+
+| O quê | Valor |
+|---|---|
+| Exchange | `scea.audit`, tipo **topic**, durável (o audit-service declara ao subir) |
+| Chave de roteamento | `<serviço>.<Entidade>`, ex.: `academic.Professor`, `identity.UserAccount` |
+| Fila | `audit.events`, durável, ligada com `#` (todos os eventos) |
+| Descarte | `audit.events.dlq`: mensagem que nunca vira log (JSON quebrado, campo obrigatório faltando) |
+| Corpo | JSON, `content_type: application/json`, entrega persistente |
+
+```json
+{
+  "eventId": "6f1c…",                 // obrigatório; único: o mesmo evento entregue duas vezes vira UM log
+  "source": "academic-service",
+  "userId": "3b8f…",                  // a conta que fez; null em login falho sem conta
+  "occurredAt": "2026-11-27T12:00:00Z",           // obrigatório, ISO-8601
+  "operationType": "CREATE",          // obrigatório: CREATE, UPDATE, DEACTIVATE, APPROVE, REJECT, AUTHENTICATION
+  "entityType": "Professor",          // obrigatório
+  "entityId": "83c1…",                // quando houver
+  "oldValues": { "email": "ana@ucsal.br" },
+  "newValues": { "email": "ana.nova@ucsal.br" }
+}
+```
+
+São os campos do `AuditEvent` do monólito, mais o `eventId` (que vira o id do log) e o `source`. Valores com
+chave sensível (`password`, `passwd`, `secret`, `hash`, `token`, sem diferenciar maiúsculas) são descartados
+antes de gravar, como no `AuditLogRecorder` do monólito. O log nunca é alterado nem apagado (D08).
+
 ## Rodar
 
-Requer Java 21 e Docker. O [discovery](https://github.com/p1lloww/TEDUND2BESMATT1GR2_DISCOVERY) precisa estar no ar.
+Requer Java 21 e Docker. O [discovery](https://github.com/p1lloww/TEDUND2BESMATT1GR2_DISCOVERY) e o RabbitMQ do
+compose do [ORCHESTRATOR](https://github.com/p1lloww/TEDUND2BESMATT1GR2_ORCHESTRATOR) precisam estar no ar.
 
 ```bash
 cp .env.example .env      # uma vez; SCEA_JWT_SECRET igual ao dos outros serviços
