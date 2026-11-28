@@ -4,6 +4,9 @@ Parte da 2ª unidade do TED de Arquitetura de Software (UCSal, GR2): o SCEA (Sis
 Acadêmicos) passa de monólito modular a microsserviços com composição por orquestração. Visão geral, portas e
 os outros repositórios: [TEDUND2BESMATT1GR2_ORCHESTRATOR](https://github.com/p1lloww/TEDUND2BESMATT1GR2_ORCHESTRATOR).
 
+> **Subir o sistema inteiro** (os 8 projetos, a infraestrutura e o front, com um comando): veja o
+> [guia de execução](https://github.com/p1lloww/TEDUND2BESMATT1GR2_ORCHESTRATOR/blob/main/docs/GUIA_EXECUCAO.md).
+
 Este serviço é o módulo **Auditoria** do monólito: guarda o log de todas as operações do sistema (RF021, D08)
 e o devolve ao administrador. O log só cresce: o banco recusa UPDATE, DELETE e TRUNCATE na tabela.
 
